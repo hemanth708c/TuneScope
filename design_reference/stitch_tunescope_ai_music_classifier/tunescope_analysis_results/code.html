@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TuneScope — Analysis Results</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#9B8CFF',
+        'on-primary': '#101114',
+        'primary-container': '#2E158C',
+        'on-primary-container': '#E5DEFF',
+        'secondary': '#6EDBD2',
+        'on-secondary': '#101114',
+        'secondary-container': '#003734',
+        'on-secondary-container': '#88F5EB',
+        'surface': '#101114',
+        'on-surface': '#F5F5F7',
+        'surface-container-low': '#181A20',
+        'surface-container': '#20232B',
+        'surface-container-high': '#282C36',
+        'on-surface-variant': '#A1A4B0',
+        'outline': '#30333D',
+        'outline-variant': '#242730',
+        'success': '#6EDBD2',
+        'on-success': '#101114',
+        'warning': '#EBC23A',
+        'on-warning': '#101114',
+        'error': '#FF897D',
+        'on-error': '#101114',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="max-w-6xl mx-auto px-6 lg:px-12 h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-primary">
+            <rect x="2" y="9" width="2.5" height="6" rx="1.25" fill="currentColor" opacity="0.6"></rect>
+            <rect x="6.5" y="5" width="2.5" height="14" rx="1.25" fill="currentColor"></rect>
+            <rect x="11" y="3" width="2.5" height="18" rx="1.25" fill="currentColor"></rect>
+            <rect x="15.5" y="7" width="2.5" height="10" rx="1.25" fill="#6EDBD2"></rect>
+            <rect x="20" y="10" width="2.5" height="4" rx="1.25" fill="#6EDBD2" opacity="0.7"></rect>
+          </svg>
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">TuneScope</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <a href="../home/Home.html" class="px-3.5 py-1.5 rounded-DEFAULT border border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="../analyze-music/AnalyzeMusic.html" aria-current="page" class="px-3.5 py-1.5 rounded-DEFAULT bg-surface-container border border-outline font-label text-label-md text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Analyze</span>
+          </a>
+          <a href="../about/AboutTuneScope.html" class="px-3.5 py-1.5 rounded-DEFAULT border border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md">About</span>
+          </a>
+        </nav>
+
+        <div class="hidden sm:flex items-center">
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-3 py-1 rounded-full bg-surface-container border border-outline text-on-surface-variant">
+            <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Models Ready</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <section class="max-w-4xl mx-auto px-6 lg:px-12 py-16 lg:py-24 flex flex-col gap-10">
+
+        <!-- Track Header Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-6 border-b border-outline">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-on-surface-variant text-xl" aria-hidden="true">audio_file</span>
+            <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">midnight_groove_master.wav</span>
+          </div>
+
+          <!-- COMPONENT: button-secondary -->
+          <a href="../analyze-music/AnalyzeMusic.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded-DEFAULT bg-surface-container text-on-surface border border-outline font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary self-start sm:self-auto">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md">Analyze Another Track</span>
+          </a>
+        </div>
+
+        <!-- Primary Result Card -->
+        <div class="bg-surface-container-low border border-outline rounded-lg p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">
+                Your track sounds like...
+              </p>
+              <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface tracking-tight uppercase" data-design-text-token="display-lg">
+                ROCK
+              </h1>
+            </div>
+
+            <!-- Transparent Model Agreement Score -->
+            <div class="bg-surface-container border border-outline rounded-md p-5 flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">
+                  75% Model Agreement
+                </span>
+                <!-- COMPONENT: badge-numeric -->
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center shrink-0 px-3 py-1 rounded-full bg-primary-container text-on-primary-container tabular-nums">
+                  <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">3 / 4</span>
+                </span>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                3 out of 4 model predictions agree on this genre.
+              </p>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                This score represents the proportion of model votes supporting the final genre. It is not a probability that the prediction is correct.
+              </p>
+            </div>
+          </div>
+
+          <!-- Abstract Genre Artwork -->
+          <div class="md:col-span-5">
+            <div class="aspect-square rounded-md overflow-hidden border border-outline bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB9svbudXPCCxEbszmtdLuPeC73Xb7dgFQBbyP1og17AI0Iv3UExpHsBTvjc0mtpcNiUI2EB51hmgJnBf4FUZhuXXG5g-NUr15ITVSyBLVtpWZw1Dhvhc3J7eOsUjXd6VxT3BDqdebJQy1FfZ63uYFc0rXFYaD_ZG-8BtYFelopos34QC0LVyE3t0Vgp10z07It1GvHwxTpAt7L-cCx8XEj8GhuHbSQgp9Yhqnb58OrlUcBLpy4tYDH" alt="Abstract acoustic artwork representing the Rock genre" class="w-full h-full object-cover">
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Model Analysis (Collapsible) -->
+        <!-- COMPONENT: accordion-single -->
+        <details data-component-id="accordion-single" data-component-type="accordion" data-component-variant="single" class="group bg-surface-container-low border border-outline rounded-md overflow-hidden">
+          <summary class="flex items-center justify-between gap-gutter-md px-6 py-5 cursor-pointer list-none select-none transition-colors duration-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">View detailed model analysis</span>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-surface-enter group-open:rotate-180" aria-hidden="true">expand_more</span>
+          </summary>
+
+          <div class="px-6 pb-8 pt-6 border-t border-outline-variant flex flex-col gap-gutter-lg">
+            <!-- Agreement / Disagreement Summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-surface-container border border-outline rounded-DEFAULT p-4 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant">Models agreeing</span>
+                <span class="font-headline text-headline-md text-secondary tabular-nums">3</span>
+              </div>
+              <div class="bg-surface-container border border-outline rounded-DEFAULT p-4 flex items-center justify-between">
+                <span class="font-body text-body-md text-on-surface-variant">Models disagreeing</span>
+                <span class="font-headline text-headline-md text-warning tabular-nums">1</span>
+              </div>
+            </div>
+
+            <!-- Model Prediction Comparison Table -->
+            <!-- COMPONENT: table-standard -->
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-surface-container border border-outline rounded-md">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline bg-surface-container-low">
+                    <th scope="col" class="px-5 py-3.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                      <span data-design-text-token="label-sm">Model</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                      <span data-design-text-token="label-sm">Prediction</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">
+                      <span data-design-text-token="label-sm">Comparison</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="px-5 py-4 font-body text-body-md text-on-surface">
+                      <span data-design-text-token="body-md">K-Nearest Neighbors (KNN)</span>
+                    </td>
+                    <td class="px-5 py-4 font-headline text-headline-sm text-on-surface">
+                      <span data-design-text-token="headline-sm">Rock</span>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                      <!-- COMPONENT: badge-success -->
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container border border-outline">
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">check_circle</span>
+                        <span class="font-label text-label-sm" data-design-text-token="label-sm">Agrees</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-4 font-body text-body-md text-on-surface">
+                      <span data-design-text-token="body-md">Support Vector Machine (SVM)</span>
+                    </td>
+                    <td class="px-5 py-4 font-headline text-headline-sm text-on-surface">
+                      <span data-design-text-token="headline-sm">Rock</span>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container border border-outline">
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">check_circle</span>
+                        <span class="font-label text-label-sm" data-design-text-token="label-sm">Agrees</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-4 font-body text-body-md text-on-surface">
+                      <span data-design-text-token="body-md">Decision Tree</span>
+                    </td>
+                    <td class="px-5 py-4 font-headline text-headline-sm text-on-surface">
+                      <span data-design-text-token="headline-sm">Metal</span>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                      <!-- COMPONENT: badge-warning -->
+                      <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-full bg-surface-container-high text-warning border border-outline">
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">difference</span>
+                        <span class="font-label text-label-sm" data-design-text-token="label-sm">Differs</span>
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-4 font-body text-body-md text-on-surface">
+                      <span data-design-text-token="body-md">Logistic Regression</span>
+                    </td>
+                    <td class="px-5 py-4 font-headline text-headline-sm text-on-surface">
+                      <span data-design-text-token="headline-sm">Rock</span>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container border border-outline">
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">check_circle</span>
+                        <span class="font-label text-label-sm" data-design-text-token="label-sm">Agrees</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Methodology & Disagreement Notes -->
+            <div class="flex flex-col gap-gutter-sm bg-surface-container border border-outline rounded-DEFAULT p-5">
+              <h3 class="font-headline text-label-lg text-on-surface">How the final genre is selected</h3>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Each of the four models evaluates the 58 audio features independently and casts one vote. The final genre is selected by majority vote across the four predictions.
+              </p>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Supplementary probability outputs from individual models are not calibrated confidence scores, and the SVM model does not provide probability estimates. When models show disagreement, the predicted genre should be treated as an estimate.
+              </p>
+            </div>
+          </div>
+        </details>
+
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline bg-surface-container-low">
+      <div class="max-w-6xl mx-auto px-6 lg:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-label-lg text-on-surface">TuneScope</span>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            AI music genre classification powered by Librosa &amp; Scikit-learn.
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-lg font-label text-label-sm text-on-surface-variant">
+          <a href="../home/Home.html" class="hover:text-on-surface transition-colors duration-state-change">Home</a>
+          <a href="../analyze-music/AnalyzeMusic.html" class="hover:text-on-surface transition-colors duration-state-change">Analyze</a>
+          <a href="../about/AboutTuneScope.html" class="hover:text-on-surface transition-colors duration-state-change">About</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

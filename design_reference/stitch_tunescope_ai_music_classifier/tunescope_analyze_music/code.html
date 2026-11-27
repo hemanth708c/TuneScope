@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TuneScope — Analyze Music</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#9B8CFF',
+        'on-primary': '#101114',
+        'primary-container': '#2E158C',
+        'on-primary-container': '#E5DEFF',
+        'secondary': '#6EDBD2',
+        'on-secondary': '#101114',
+        'secondary-container': '#003734',
+        'on-secondary-container': '#88F5EB',
+        'surface': '#101114',
+        'on-surface': '#F5F5F7',
+        'surface-container-low': '#181A20',
+        'surface-container': '#20232B',
+        'surface-container-high': '#282C36',
+        'on-surface-variant': '#A1A4B0',
+        'outline': '#30333D',
+        'outline-variant': '#242730',
+        'success': '#6EDBD2',
+        'on-success': '#101114',
+        'warning': '#EBC23A',
+        'on-warning': '#101114',
+        'error': '#FF897D',
+        'on-error': '#101114',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-bar {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: wavePulse 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="max-w-6xl mx-auto px-6 lg:px-12 h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-primary">
+            <rect x="2" y="9" width="2.5" height="6" rx="1.25" fill="currentColor" opacity="0.6"></rect>
+            <rect x="6.5" y="5" width="2.5" height="14" rx="1.25" fill="currentColor"></rect>
+            <rect x="11" y="3" width="2.5" height="18" rx="1.25" fill="currentColor"></rect>
+            <rect x="15.5" y="7" width="2.5" height="10" rx="1.25" fill="#6EDBD2"></rect>
+            <rect x="20" y="10" width="2.5" height="4" rx="1.25" fill="#6EDBD2" opacity="0.7"></rect>
+          </svg>
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">TuneScope</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <a href="../home/Home.html" class="px-3.5 py-1.5 rounded-DEFAULT border border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="AnalyzeMusic.html" aria-current="page" class="px-3.5 py-1.5 rounded-DEFAULT bg-surface-container border border-outline font-label text-label-md text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Analyze</span>
+          </a>
+          <a href="../about/AboutTuneScope.html" class="px-3.5 py-1.5 rounded-DEFAULT border border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md">About</span>
+          </a>
+        </nav>
+
+        <div class="hidden sm:flex items-center">
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-3 py-1 rounded-full bg-surface-container border border-outline text-on-surface-variant">
+            <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Models Ready</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <section class="max-w-3xl mx-auto px-6 lg:px-12 py-16 lg:py-24 flex flex-col gap-10">
+        <!-- Page Heading -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 class="font-headline text-display-md-mobile lg:text-display-md text-on-surface" data-design-text-token="display-md">
+            Analyze your music
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">
+            Upload an audio file to discover its musical genre.
+          </p>
+        </div>
+
+        <!-- State 1: Drag & Drop Upload Area -->
+        <div id="upload-state" class="flex flex-col gap-gutter-md">
+          <div id="dropzone" tabindex="0" role="button" aria-label="Drop your audio file here or browse files from your device" class="bg-surface-container-low border border-dashed border-outline rounded-lg px-6 py-16 sm:py-20 flex flex-col items-center justify-center text-center gap-gutter-lg cursor-pointer transition-colors duration-state-change hover:bg-surface-container hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <input id="file-input" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" class="hidden">
+
+            <div class="w-14 h-14 rounded-md bg-surface-container border border-outline flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-3xl" aria-hidden="true">graphic_eq</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">
+                Drop your audio file here
+              </p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                or browse files from your device
+              </p>
+            </div>
+
+            <!-- COMPONENT: button-secondary -->
+            <button id="browse-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-DEFAULT bg-surface-container text-on-surface border border-outline font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-lg">Browse Files</span>
+            </button>
+
+            <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-2 font-mono text-mono-sm text-on-surface-variant">
+              <span>Supported formats: MP3, WAV</span>
+              <span aria-hidden="true">·</span>
+              <span>Maximum file size: 20 MB</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-1">
+            <span class="font-body text-body-sm text-on-surface-variant">
+              Audio is processed in-memory for feature extraction.
+            </span>
+            <button id="load-sample-btn" type="button" class="shrink-0 font-label text-label-md text-primary hover:underline">
+              Use sample track
+            </button>
+          </div>
+        </div>
+
+        <!-- State 2: Selected File Summary & Waveform Preview -->
+        <div id="selected-state" class="hidden flex-col gap-gutter-lg">
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline rounded-md p-6 sm:p-8 flex flex-col gap-gutter-lg">
+            <header class="flex items-start justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-12 h-12 rounded-DEFAULT bg-surface-container-low border border-outline flex items-center justify-center text-primary shrink-0">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">audio_file</span>
+                </div>
+                <div class="min-w-0">
+                  <h2 id="file-name-display" class="font-headline text-headline-sm text-on-surface truncate" data-design-text-token="headline-sm">
+                    midnight_groove_master.wav
+                  </h2>
+                  <p id="file-meta-display" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">
+                    WAV · 14.2 MB · 03:42
+                  </p>
+                </div>
+              </div>
+
+              <!-- COMPONENT: button-icon -->
+              <button id="remove-file-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Remove selected audio file" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT bg-surface-container-low text-on-surface-variant border border-outline transition-colors duration-state-change ease-state-change hover:text-on-surface hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary shrink-0">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+              </button>
+            </header>
+
+            <!-- Compact Audio Waveform Preview -->
+            <div class="bg-surface-container-low border border-outline-variant rounded-DEFAULT p-4 flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant">
+                <span>WAVEFORM PREVIEW</span>
+                <span id="duration-badge" class="tabular-nums">03:42</span>
+              </div>
+              <svg viewBox="0 0 480 48" class="w-full h-12" fill="none" aria-hidden="true">
+                <rect x="4" y="18" width="3" height="12" rx="1.5" fill="#30333D"></rect>
+                <rect x="12" y="14" width="3" height="20" rx="1.5" fill="#9B8CFF" opacity="0.5"></rect>
+                <rect x="20" y="10" width="3" height="28" rx="1.5" fill="#9B8CFF" opacity="0.8"></rect>
+                <rect x="28" y="6" width="3" height="36" rx="1.5" fill="#9B8CFF"></rect>
+                <rect x="36" y="12" width="3" height="24" rx="1.5" fill="#9B8CFF" opacity="0.7"></rect>
+                <rect x="44" y="16" width="3" height="16" rx="1.5" fill="#9B8CFF" opacity="0.6"></rect>
+                <rect x="52" y="8" width="3" height="32" rx="1.5" fill="#9B8CFF" opacity="0.9"></rect>
+                <rect x="60" y="4" width="3" height="40" rx="1.5" fill="#9B8CFF"></rect>
+                <rect x="68" y="14" width="3" height="20" rx="1.5" fill="#6EDBD2" opacity="0.7"></rect>
+                <rect x="76" y="10" width="3" height="28" rx="1.5" fill="#6EDBD2"></rect>
+                <rect x="84" y="18" width="3" height="12" rx="1.5" fill="#30333D"></rect>
+                <rect x="92" y="12" width="3" height="24" rx="1.5" fill="#9B8CFF" opacity="0.7"></rect>
+                <rect x="100" y="6" width="3" height="36" rx="1.5" fill="#9B8CFF"></rect>
+                <rect x="108" y="10" width="3" height="28" rx="1.5" fill="#9B8CFF" opacity="0.8"></rect>
+                <rect x="116" y="16" width="3" height="16" rx="1.5" fill="#9B8CFF" opacity="0.5"></rect>
+                <rect x="124" y="8" width="3" height="32" rx="1.5" fill="#6EDBD2" opacity="0.9"></rect>
+                <rect x="132" y="14" width="3" height="20" rx="1.5" fill="#6EDBD2" opacity="0.7"></rect>
+                <rect x="140" y="20" width="3" height="8" rx="1.5" fill="#30333D"></rect>
+                <rect x="148" y="12" width="3" height="24" rx="1.5" fill="#9B8CFF" opacity="0.6"></rect>
+                <rect x="156" y="6" width="3" height="36" rx="1.5" fill="#9B8CFF"></rect>
+                <rect x="164" y="10" width="3" height="28" rx="1.5" fill="#9B8CFF" opacity="0.8"></rect>
+                <rect x="172" y="14" width="3" height="20" rx="1.5" fill="#9B8CFF" opacity="0.6"></rect>
+                <rect x="180" y="8" width="3" height="32" rx="1.5" fill="#6EDBD2"></rect>
+                <rect x="188" y="12" width="3" height="24" rx="1.5" fill="#6EDBD2" opacity="0.8"></rect>
+                <rect x="196" y="18" width="3" height="12" rx="1.5" fill="#30333D"></rect>
+                <rect x="204" y="10" width="3" height="28" rx="1.5" fill="#9B8CFF" opacity="0.7"></rect>
+                <rect x="212" y="4" width="3" height="40" rx="1.5" fill="#9B8CFF"></rect>
+                <rect x="220" y="12" width="3" height="24" rx="1.5" fill="#9B8CFF" opacity="0.7"></rect>
+                <rect x="228" y="16" width="3" height="16" rx="1.5" fill="#9B8CFF" opacity="0.5"></rect>
+                <rect x="236" y="8" width="3" height="32" rx="1.5" fill="#6EDBD2" opacity="0.8"></rect>
+                <rect x="244" y="14" width="3" height="20" rx="1.5" fill="#6EDBD2" opacity="0.6"></rect>
+                <rect x="252" y="10" width="3" height="28" rx="1.5" fill="#9B8CFF" opacity="0.8"></rect>
+                <rect x="260" y="6" width="3" height="36" rx="1.5" fill="#9B8CFF"></rect>
+                <rect x="268" y="14" width="3" height="20" rx="1.5" fill="#9B8CFF" opacity="0.6"></rect>
+                <rect x="276" y="18" width="3" height="12" rx="1.5" fill="#30333D"></rect>
+                <rect x="284" y="12" width="3" height="24" rx="1.5" fill="#6EDBD2" opacity="0.7"></rect>
+                <rect x="292" y="8" width="3" height="32" rx="1.5" fill="#6EDBD2"></rect>
+                <rect x="300" y="14" width="3" height="20" rx="1.5" fill="#6EDBD2" opacity="0.6"></rect>
+                <rect x="308" y="10" width="3" height="28" rx="1.5" fill="#9B8CFF" opacity="0.8"></rect>
+                <rect x="316" y="6" width="3" height="36" rx="1.5" fill="#9B8CFF"></rect>
+                <rect x="324" y="12" width="3" height="24" rx="1.5" fill="#9B8CFF" opacity="0.7"></rect>
+                <rect x="332" y="18" width="3" height="12" rx="1.5" fill="#30333D"></rect>
+                <rect x="340" y="14" width="3" height="20" rx="1.5" fill="#9B8CFF" opacity="0.5"></rect>
+                <rect x="348" y="10" width="3" height="28" rx="1.5" fill="#9B8CFF" opacity="0.8"></rect>
+                <rect x="356" y="14" width="3" height="20" rx="1.5" fill="#6EDBD2" opacity="0.7"></rect>
+                <rect x="364" y="8" width="3" height="32" rx="1.5" fill="#6EDBD2"></rect>
+                <rect x="372" y="16" width="3" height="16" rx="1.5" fill="#30333D"></rect>
+                <rect x="380" y="12" width="3" height="24" rx="1.5" fill="#9B8CFF" opacity="0.7"></rect>
+                <rect x="388" y="6" width="3" height="36" rx="1.5" fill="#9B8CFF"></rect>
+                <rect x="396" y="14" width="3" height="20" rx="1.5" fill="#9B8CFF" opacity="0.6"></rect>
+                <rect x="404" y="18" width="3" height="12" rx="1.5" fill="#30333D"></rect>
+                <rect x="412" y="12" width="3" height="24" rx="1.5" fill="#6EDBD2" opacity="0.7"></rect>
+                <rect x="420" y="10" width="3" height="28" rx="1.5" fill="#6EDBD2"></rect>
+                <rect x="428" y="16" width="3" height="16" rx="1.5" fill="#30333D"></rect>
+                <rect x="436" y="14" width="3" height="20" rx="1.5" fill="#9B8CFF" opacity="0.6"></rect>
+                <rect x="444" y="18" width="3" height="12" rx="1.5" fill="#30333D"></rect>
+                <rect x="452" y="20" width="3" height="8" rx="1.5" fill="#30333D"></rect>
+                <rect x="460" y="21" width="3" height="6" rx="1.5" fill="#30333D"></rect>
+                <rect x="468" y="22" width="3" height="4" rx="1.5" fill="#30333D"></rect>
+              </svg>
+            </div>
+
+            <footer class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-4 border-t border-outline-variant">
+              <button id="change-file-btn" type="button" class="font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change text-left">
+                <span data-design-text-token="label-md">Change file</span>
+              </button>
+
+              <!-- COMPONENT: button-primary -->
+              <button id="analyze-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span data-design-text-token="label-lg">Analyze Track</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+
+        <!-- State 3: Loading / Analysis State -->
+        <div id="loading-state" class="hidden bg-surface-container-low border border-outline rounded-lg px-6 py-20 flex flex-col items-center justify-center text-center gap-gutter-lg" aria-live="polite">
+          <!-- Subtle Animated Waveform -->
+          <svg viewBox="0 0 120 48" class="w-32 h-12" fill="none" aria-hidden="true">
+            <rect x="8" y="8" width="4" height="32" rx="2" fill="#9B8CFF" class="wave-bar" style="animation-delay: 0ms;"></rect>
+            <rect x="20" y="8" width="4" height="32" rx="2" fill="#9B8CFF" class="wave-bar" style="animation-delay: 120ms;"></rect>
+            <rect x="32" y="8" width="4" height="32" rx="2" fill="#6EDBD2" class="wave-bar" style="animation-delay: 240ms;"></rect>
+            <rect x="44" y="8" width="4" height="32" rx="2" fill="#9B8CFF" class="wave-bar" style="animation-delay: 360ms;"></rect>
+            <rect x="56" y="8" width="4" height="32" rx="2" fill="#6EDBD2" class="wave-bar" style="animation-delay: 480ms;"></rect>
+            <rect x="68" y="8" width="4" height="32" rx="2" fill="#9B8CFF" class="wave-bar" style="animation-delay: 600ms;"></rect>
+            <rect x="80" y="8" width="4" height="32" rx="2" fill="#9B8CFF" class="wave-bar" style="animation-delay: 720ms;"></rect>
+            <rect x="92" y="8" width="4" height="32" rx="2" fill="#6EDBD2" class="wave-bar" style="animation-delay: 840ms;"></rect>
+            <rect x="104" y="8" width="4" height="32" rx="2" fill="#9B8CFF" class="wave-bar" style="animation-delay: 960ms;"></rect>
+          </svg>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="loading-message" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">
+              Reading audio file
+            </p>
+            <p id="loading-file-name" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
+              midnight_groove_master.wav
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline bg-surface-container-low">
+      <div class="max-w-6xl mx-auto px-6 lg:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-label-lg text-on-surface">TuneScope</span>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            AI music genre classification powered by Librosa &amp; Scikit-learn.
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-lg font-label text-label-sm text-on-surface-variant">
+          <a href="../home/Home.html" class="hover:text-on-surface transition-colors duration-state-change">Home</a>
+          <a href="AnalyzeMusic.html" class="hover:text-on-surface transition-colors duration-state-change">Analyze</a>
+          <a href="../about/AboutTuneScope.html" class="hover:text-on-surface transition-colors duration-state-change">About</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const uploadState = document.getElementById('upload-state');
+      const selectedState = document.getElementById('selected-state');
+      const loadingState = document.getElementById('loading-state');
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('file-input');
+      const browseBtn = document.getElementById('browse-btn');
+      const loadSampleBtn = document.getElementById('load-sample-btn');
+      const removeFileBtn = document.getElementById('remove-file-btn');
+      const changeFileBtn = document.getElementById('change-file-btn');
+      const analyzeBtn = document.getElementById('analyze-btn');
+      const fileNameDisplay = document.getElementById('file-name-display');
+      const fileMetaDisplay = document.getElementById('file-meta-display');
+      const loadingMessage = document.getElementById('loading-message');
+      const loadingFileName = document.getElementById('loading-file-name');
+
+      const messages = [
+        'Reading audio file',
+        'Extracting musical features',
+        'Running classification models',
+        'Comparing predictions'
+      ];
+
+      function showSelected(name, format, sizeText, duration) {
+        fileNameDisplay.textContent = name;
+        fileMetaDisplay.textContent = format + ' · ' + sizeText + (duration ? ' · ' + duration : '');
+        loadingFileName.textContent = name;
+        uploadState.classList.add('hidden');
+        selectedState.classList.remove('hidden');
+        selectedState.classList.add('flex');
+      }
+
+      function resetToUpload() {
+        fileInput.value = '';
+        selectedState.classList.add('hidden');
+        selectedState.classList.remove('flex');
+        loadingState.classList.add('hidden');
+        loadingState.classList.remove('flex');
+        uploadState.classList.remove('hidden');
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        const ext = file.name.split('.').pop().toUpperCase();
+        const mb = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+        showSelected(file.name, ext === 'MP3' ? 'MP3' : 'WAV', mb, '03:28');
+      }
+
+      browseBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      dropzone.addEventListener('click', function () {
+        fileInput.click();
+      });
+
+      dropzone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropzone.classList.add('border-primary', 'bg-surface-container');
+      });
+
+      dropzone.addEventListener('dragleave', function () {
+        dropzone.classList.remove('border-primary', 'bg-surface-container');
+      });
+
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('border-primary', 'bg-surface-container');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files && fileInput.files[0]) {
+          handleFile(fileInput.files[0]);
+        }
+      });
+
+      loadSampleBtn.addEventListener('click', function () {
+        showSelected('midnight_groove_master.wav', 'WAV', '14.2 MB', '03:42');
+      });
+
+      removeFileBtn.addEventListener('click', resetToUpload);
+      changeFileBtn.addEventListener('click', function () {
+        fileInput.click();
+      });
+
+      analyzeBtn.addEventListener('click', function () {
+        selectedState.classList.add('hidden');
+        selectedState.classList.remove('flex');
+        loadingState.classList.remove('hidden');
+        loadingState.classList.add('flex');
+
+        let idx = 0;
+        loadingMessage.textContent = messages[0];
+        const interval = setInterval(function () {
+          idx += 1;
+          if (idx < messages.length) {
+            loadingMessage.textContent = messages[idx];
+          } else {
+            clearInterval(interval);
+            window.location.href = '../analysis-results/AnalysisResults.html';
+          }
+        }, 750);
+      });
+    })();
+  </script>
+
+
+</body></html>

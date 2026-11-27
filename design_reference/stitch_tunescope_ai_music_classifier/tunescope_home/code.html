@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TuneScope — AI Music Genre Classification</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#9B8CFF',
+        'on-primary': '#101114',
+        'primary-container': '#2E158C',
+        'on-primary-container': '#E5DEFF',
+        'secondary': '#6EDBD2',
+        'on-secondary': '#101114',
+        'secondary-container': '#003734',
+        'on-secondary-container': '#88F5EB',
+        'surface': '#101114',
+        'on-surface': '#F5F5F7',
+        'surface-container-low': '#181A20',
+        'surface-container': '#20232B',
+        'surface-container-high': '#282C36',
+        'on-surface-variant': '#A1A4B0',
+        'outline': '#30333D',
+        'outline-variant': '#242730',
+        'success': '#6EDBD2',
+        'on-success': '#101114',
+        'warning': '#EBC23A',
+        'on-warning': '#101114',
+        'error': '#FF897D',
+        'on-error': '#101114',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="max-w-6xl mx-auto px-6 lg:px-12 h-16 flex items-center justify-between gap-gutter-md">
+        <a href="Home.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-primary">
+            <rect x="2" y="9" width="2.5" height="6" rx="1.25" fill="currentColor" opacity="0.6"></rect>
+            <rect x="6.5" y="5" width="2.5" height="14" rx="1.25" fill="currentColor"></rect>
+            <rect x="11" y="3" width="2.5" height="18" rx="1.25" fill="currentColor"></rect>
+            <rect x="15.5" y="7" width="2.5" height="10" rx="1.25" fill="#6EDBD2"></rect>
+            <rect x="20" y="10" width="2.5" height="4" rx="1.25" fill="#6EDBD2" opacity="0.7"></rect>
+          </svg>
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">TuneScope</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <a href="Home.html" aria-current="page" class="px-3.5 py-1.5 rounded-DEFAULT bg-surface-container border border-outline font-label text-label-md text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="../analyze-music/AnalyzeMusic.html" class="px-3.5 py-1.5 rounded-DEFAULT border border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Analyze</span>
+          </a>
+          <a href="../about/AboutTuneScope.html" class="px-3.5 py-1.5 rounded-DEFAULT border border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md">About</span>
+          </a>
+        </nav>
+
+        <div class="hidden sm:flex items-center">
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-3 py-1 rounded-full bg-surface-container border border-outline text-on-surface-variant">
+            <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Models Ready</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section -->
+      <section class="max-w-6xl mx-auto px-6 lg:px-12 pt-16 pb-20 lg:pt-24 lg:pb-28">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-3 py-1 rounded-full bg-surface-container-low border border-outline">
+              <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">4 ML MODELS · LIBROSA AUDIO ENGINE</span>
+            </div>
+
+            <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+              Discover the genre behind every sound.
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Upload a music track and let four machine learning models analyze its musical characteristics to identify its genre.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-2">
+              <!-- COMPONENT: button-with-icon -->
+              <a href="../analyze-music/AnalyzeMusic.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-DEFAULT bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">graphic_eq</span>
+                <span data-design-text-token="label-lg">Analyze a Track</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="#how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-DEFAULT bg-surface-container text-on-surface border border-outline font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span data-design-text-token="label-lg">Explore How It Works</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Abstract Acoustic Visualization -->
+          <div class="lg:col-span-5">
+            <div class="bg-surface-container-low border border-outline rounded-lg p-6 lg:p-8 flex flex-col gap-gutter-lg">
+              <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">SPECTRAL ENVELOPE</span>
+                <span class="font-mono text-mono-sm text-secondary tabular-nums" data-design-text-token="mono-sm">22.05 kHz</span>
+              </div>
+
+              <!-- Crisp SVG Waveform -->
+              <div class="py-4" aria-hidden="true">
+                <svg viewBox="0 0 360 140" class="w-full h-36" fill="none">
+                  <line x1="0" y1="70" x2="360" y2="70" stroke="#242730" stroke-width="1"></line>
+                  <!-- Acoustic Bars -->
+                  <rect x="8" y="54" width="4" height="32" rx="2" fill="#30333D"></rect>
+                  <rect x="18" y="42" width="4" height="56" rx="2" fill="#30333D"></rect>
+                  <rect x="28" y="34" width="4" height="72" rx="2" fill="#9B8CFF" opacity="0.45"></rect>
+                  <rect x="38" y="48" width="4" height="44" rx="2" fill="#9B8CFF" opacity="0.65"></rect>
+                  <rect x="48" y="24" width="4" height="92" rx="2" fill="#9B8CFF" opacity="0.85"></rect>
+                  <rect x="58" y="16" width="4" height="108" rx="2" fill="#9B8CFF"></rect>
+                  <rect x="68" y="32" width="4" height="76" rx="2" fill="#9B8CFF" opacity="0.8"></rect>
+                  <rect x="78" y="44" width="4" height="52" rx="2" fill="#9B8CFF" opacity="0.55"></rect>
+                  <rect x="88" y="28" width="4" height="84" rx="2" fill="#9B8CFF" opacity="0.9"></rect>
+                  <rect x="98" y="12" width="4" height="116" rx="2" fill="#9B8CFF"></rect>
+                  <rect x="108" y="26" width="4" height="88" rx="2" fill="#9B8CFF" opacity="0.75"></rect>
+                  <rect x="118" y="38" width="4" height="64" rx="2" fill="#6EDBD2" opacity="0.65"></rect>
+                  <rect x="128" y="20" width="4" height="100" rx="2" fill="#6EDBD2" opacity="0.9"></rect>
+                  <rect x="138" y="30" width="4" height="80" rx="2" fill="#6EDBD2"></rect>
+                  <rect x="148" y="46" width="4" height="48" rx="2" fill="#6EDBD2" opacity="0.7"></rect>
+                  <rect x="158" y="52" width="4" height="36" rx="2" fill="#30333D"></rect>
+                  <rect x="168" y="36" width="4" height="68" rx="2" fill="#9B8CFF" opacity="0.6"></rect>
+                  <rect x="178" y="18" width="4" height="104" rx="2" fill="#9B8CFF"></rect>
+                  <rect x="188" y="26" width="4" height="88" rx="2" fill="#9B8CFF" opacity="0.8"></rect>
+                  <rect x="198" y="40" width="4" height="60" rx="2" fill="#9B8CFF" opacity="0.6"></rect>
+                  <rect x="208" y="22" width="4" height="96" rx="2" fill="#6EDBD2" opacity="0.85"></rect>
+                  <rect x="218" y="14" width="4" height="112" rx="2" fill="#6EDBD2"></rect>
+                  <rect x="228" y="32" width="4" height="76" rx="2" fill="#6EDBD2" opacity="0.75"></rect>
+                  <rect x="238" y="48" width="4" height="44" rx="2" fill="#30333D"></rect>
+                  <rect x="248" y="38" width="4" height="64" rx="2" fill="#9B8CFF" opacity="0.55"></rect>
+                  <rect x="258" y="24" width="4" height="92" rx="2" fill="#9B8CFF" opacity="0.85"></rect>
+                  <rect x="268" y="34" width="4" height="72" rx="2" fill="#9B8CFF" opacity="0.7"></rect>
+                  <rect x="278" y="46" width="4" height="48" rx="2" fill="#6EDBD2" opacity="0.6"></rect>
+                  <rect x="288" y="28" width="4" height="84" rx="2" fill="#6EDBD2" opacity="0.85"></rect>
+                  <rect x="298" y="42" width="4" height="56" rx="2" fill="#6EDBD2" opacity="0.5"></rect>
+                  <rect x="308" y="52" width="4" height="36" rx="2" fill="#30333D"></rect>
+                  <rect x="318" y="44" width="4" height="52" rx="2" fill="#30333D"></rect>
+                  <rect x="328" y="56" width="4" height="28" rx="2" fill="#30333D"></rect>
+                  <rect x="338" y="60" width="4" height="20" rx="2" fill="#30333D"></rect>
+                </svg>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-md pt-4 border-t border-outline-variant">
+                <div>
+                  <span class="block font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">FEATURES</span>
+                  <span class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">58</span>
+                </div>
+                <div>
+                  <span class="block font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">MODELS</span>
+                  <span class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">4</span>
+                </div>
+                <div>
+                  <span class="block font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">GENRES</span>
+                  <span class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">10</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works Section -->
+      <section id="how-it-works" class="border-t border-outline bg-surface-container-low">
+        <div class="max-w-6xl mx-auto px-6 lg:px-12 py-20 lg:py-24 flex flex-col gap-12">
+          <div class="flex flex-col gap-gutter-sm max-w-xl">
+            <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              How it works
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              From raw waveform to multi-model consensus in three transparent stages.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <!-- Step 01 -->
+            <!-- COMPONENT: card-outlined -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface-container border border-outline rounded-md p-6 flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">01</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-xl" aria-hidden="true">upload_file</span>
+              </header>
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Upload Audio</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Upload a WAV or MP3 music file.
+                </p>
+              </div>
+            </article>
+
+            <!-- Step 02 -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface-container border border-outline rounded-md p-6 flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">02</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-xl" aria-hidden="true">equalizer</span>
+              </header>
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Extract Features</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Analyze rhythm, spectral characteristics, chroma, MFCCs, and other audio features.
+                </p>
+              </div>
+            </article>
+
+            <!-- Step 03 -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface-container border border-outline rounded-md p-6 flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-md text-secondary tabular-nums" data-design-text-token="mono-md">03</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-xl" aria-hidden="true">hub</span>
+              </header>
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Classify Genre</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Four machine learning models independently predict the music genre.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Supported Genres Section -->
+      <section class="border-t border-outline">
+        <div class="max-w-6xl mx-auto px-6 lg:px-12 py-20 lg:py-24 flex flex-col gap-12">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm max-w-xl">
+              <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                Supported genres
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Trained and evaluated on the ten musical categories of the GTZAN dataset.
+              </p>
+            </div>
+            <a href="../analyze-music/AnalyzeMusic.html" class="font-label text-label-md text-primary hover:underline inline-flex items-center gap-gutter-xs">
+              <span data-design-text-token="label-md">Test a track</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">01</span>
+              <span class="font-headline text-headline-sm text-on-surface">Blues</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">02</span>
+              <span class="font-headline text-headline-sm text-on-surface">Classical</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">03</span>
+              <span class="font-headline text-headline-sm text-on-surface">Country</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">04</span>
+              <span class="font-headline text-headline-sm text-on-surface">Disco</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">05</span>
+              <span class="font-headline text-headline-sm text-on-surface">Hip-Hop</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">06</span>
+              <span class="font-headline text-headline-sm text-on-surface">Jazz</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">07</span>
+              <span class="font-headline text-headline-sm text-on-surface">Metal</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">08</span>
+              <span class="font-headline text-headline-sm text-on-surface">Pop</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">09</span>
+              <span class="font-headline text-headline-sm text-on-surface">Reggae</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col justify-between gap-gutter-md hover:bg-surface-container transition-colors duration-state-change">
+              <span class="font-mono text-mono-sm text-primary tabular-nums">10</span>
+              <span class="font-headline text-headline-sm text-on-surface">Rock</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline bg-surface-container-low">
+      <div class="max-w-6xl mx-auto px-6 lg:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-headline text-label-lg text-on-surface">TuneScope</span>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            AI music genre classification powered by Librosa &amp; Scikit-learn.
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-lg font-label text-label-sm text-on-surface-variant">
+          <a href="Home.html" class="hover:text-on-surface transition-colors duration-state-change">Home</a>
+          <a href="../analyze-music/AnalyzeMusic.html" class="hover:text-on-surface transition-colors duration-state-change">Analyze</a>
+          <a href="../about/AboutTuneScope.html" class="hover:text-on-surface transition-colors duration-state-change">About</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>
